@@ -38,6 +38,8 @@
       ['🎓', 'learn', L(H, 'تعلّم', 'Learn'), L(H, 'خرائط طريق ومنصات تدريب مجانية', 'Roadmaps and free training platforms')],
       ['📚', 'books', L(H, 'الكتب', 'Books'), L(H, 'كتب مختارة بكل المستويات', 'Hand-picked books for every level')],
       ['💡', 'tips', L(H, 'نصائح', 'Tips'), L(H, 'نصائح أمان وبرمجة وجداول مرجعية', 'Security and dev tips plus cheat sheets')],
+      ['📖', 'glossary', L(H, 'القاموس', 'Glossary'), L(H, '30 مصطلحاً مشروحاً ببساطة', '30 terms explained simply')],
+      ['✅', 'checklist', L(H, 'قوائم الفحص', 'Checklists'), L(H, 'تأكد أن حساباتك وهاتفك وموقعك آمنة', 'Check your accounts, phone and site are safe')],
       ['⌨️', 'terminal', L(H, 'الطرفية', 'Terminal'), L(H, 'جرّب طرفية EA التفاعلية', 'Try the interactive EA shell')],
       ['🛡️', 'disclosure', L(H, 'أبلغ عن ثغرة', 'Report a vuln'), L(H, 'إفصاح مسؤول وآمن', 'Responsible disclosure')]
     ];
@@ -158,10 +160,104 @@
       '<p class="muted" style="margin-top:10px">' + H.esc(L(H, 'طرفية تعليمية آمنة: لا تنفّذ شيئاً على أجهزة حقيقية. اكتب help.', 'A safe educational shell: it runs nothing on real machines. Type help.')) + '</p>', '', H);
   };
 
+
+  /* ---------- GLOSSARY ---------- */
+  var GLOSS = [
+    ['Phishing','التصيّد','رسائل مزيفة تنتحل جهة موثوقة لسرقة بياناتك.','Fake messages impersonating a trusted party to steal your data.'],
+    ['2FA / MFA','التحقق بخطوتين','طبقة حماية إضافية بعد كلمة المرور (رمز أو تطبيق أو مفتاح).','An extra layer after the password (code, app or key).'],
+    ['Encryption','التشفير','تحويل البيانات لشكل غير مقروء إلا بمفتاح.','Turning data into unreadable form without the key.'],
+    ['Hash','البصمة (Hash)','ناتج ثابت الطول من دالة أحادية الاتجاه، يستعمل للتحقق وتخزين كلمات المرور.','Fixed-length one-way output used for integrity checks and password storage.'],
+    ['Salt','الملح','قيمة عشوائية تضاف لكلمة المرور قبل التجزئة لمنع الجداول الجاهزة.','Random value added before hashing to defeat precomputed tables.'],
+    ['Firewall','جدار الحماية','يسمح أو يمنع حركة الشبكة حسب قواعد.','Allows or blocks network traffic by rules.'],
+    ['VPN','الشبكة الخاصة الافتراضية','نفق مشفّر بين جهازك وخادم وسيط.','An encrypted tunnel between your device and a server.'],
+    ['Malware','البرمجيات الخبيثة','أي برنامج مصمم للإضرار أو التجسس.','Software built to harm or spy.'],
+    ['Ransomware','برمجيات الفدية','تشفّر ملفاتك وتطلب مالاً لفكها. أفضل دفاع: نسخ احتياطية.','Encrypts your files and demands payment. Best defence: backups.'],
+    ['Zero-day','ثغرة اليوم الصفري','ثغرة غير معروفة للمطوّر ولا يوجد لها تصحيح بعد.','A flaw unknown to the vendor with no patch yet.'],
+    ['CVE','معرّف الثغرة','رقم قياسي عام لتعريف ثغرة معروفة.','A public standard ID for a known vulnerability.'],
+    ['XSS','البرمجة عبر المواقع','حقن سكربت في صفحة يراها مستخدمون آخرون. الدفاع: ترميز المخرجات وCSP.','Injecting script into pages other users see. Defence: output encoding and CSP.'],
+    ['SQL Injection','حقن SQL','إدخال أوامر قاعدة بيانات عبر حقل. الدفاع: استعلامات مهيّأة.','Smuggling DB commands via input. Defence: parameterized queries.'],
+    ['CSRF','تزوير الطلب','خداع متصفح المستخدم لتنفيذ طلب دون علمه. الدفاع: رموز CSRF وSameSite.','Tricking a browser into an unwanted request. Defence: CSRF tokens, SameSite.'],
+    ['RLS','أمان مستوى الصف','قواعد في قاعدة البيانات تحدد أي صفوف يراها كل مستخدم (نستعملها في EA).','DB rules deciding which rows each user can see (used in EA).'],
+    ['Pentest','اختبار الاختراق','فحص أمني مصرّح به لنظام تملكه أو لديك إذن مكتوب به.','An authorized security assessment of a system you own or have written permission for.'],
+    ['Red / Blue team','الفريق الأحمر / الأزرق','الأحمر يحاكي المهاجم بتفويض، والأزرق يدافع ويكتشف.','Red simulates attackers (authorized); blue defends and detects.'],
+    ['CTF','التقاط العلم','مسابقات تعليمية قانونية لحل تحديات أمنية.','Legal learning competitions solving security challenges.'],
+    ['SOC','مركز العمليات الأمنية','فريق يراقب ويحلل الحوادث على مدار الساعة.','A team monitoring and analyzing incidents around the clock.'],
+    ['OSINT','الاستخبارات مفتوحة المصدر','جمع معلومات من مصادر عامة بشكل قانوني.','Legally gathering information from public sources.'],
+    ['Social engineering','الهندسة الاجتماعية','استغلال الإنسان لا الجهاز: الخداع والتلاعب النفسي.','Exploiting people rather than machines through deception.'],
+    ['Backdoor','باب خلفي','وصول خفي يتجاوز المصادقة العادية.','Hidden access that bypasses normal authentication.'],
+    ['Patch','تصحيح أمني','تحديث يسدّ ثغرة. حدّث أنظمتك دائماً.','An update that closes a flaw. Keep systems updated.'],
+    ['TLS / HTTPS','التشفير أثناء النقل','يشفّر الاتصال بين المتصفح والموقع (القفل بجانب الرابط).','Encrypts browser-to-site traffic (the lock icon).'],
+    ['DNS','نظام أسماء النطاقات','يحوّل اسم الموقع إلى عنوان IP.','Translates a site name into an IP address.'],
+    ['DDoS','حجب الخدمة الموزّع','إغراق خدمة بطلبات حتى تتوقف.','Flooding a service with requests until it fails.'],
+    ['API','واجهة البرمجة','طريقة تتواصل بها البرامج مع بعضها.','How programs talk to each other.'],
+    ['Git','جِت','نظام لتتبع تغييرات الكود والعمل الجماعي.','A system to track code changes and collaborate.'],
+    ['Sandbox','صندوق الرمل','بيئة معزولة لتشغيل الأكواد بأمان.','An isolated environment to run code safely.'],
+    ['Least privilege','أقل صلاحية','امنح كل مستخدم أو برنامج أقل ما يحتاجه فقط.','Give every user/program only the access it needs.']
+  ];
+  pages.glossary = async function (arg, H) {
+    var ar = H.S.lang === 'ar', esc = H.esc;
+    var q = (arg || '').toLowerCase();
+    var items = GLOSS.filter(function (g) { return !q || (g.join(' ')).toLowerCase().indexOf(q) >= 0; });
+    return wrap(L(H, 'قاموس المصطلحات', 'Glossary'),
+      '<p class="muted">' + esc(L(H, 'ابحث بالتعديل على الرابط: #/glossary/كلمة. عدد المصطلحات: ', 'Filter via the URL: #/glossary/word. Terms: ')) + items.length + '</p><div class="grid">' +
+      items.map(function (g) { return '<div class="card cx"><h3 style="direction:ltr;text-align:start;font-family:var(--mono)">' + esc(g[0]) + '</h3>' + (ar ? '<span class="chip mut">' + esc(g[1]) + '</span>' : '') + '<p>' + esc(ar ? g[2] : g[3]) + '</p></div>'; }).join('') + '</div>' + (items.length ? '' : H.empty()),
+      L(H, 'مصطلحات الأمن والبرمجة بشرح مبسّط.', 'Security and dev terms, explained simply.'), H);
+  };
+
+  /* ---------- CHECKLISTS (progress saved only in this browser) ---------- */
+  var LISTS = [
+    ['acc', 'حماية حساباتك', 'Secure your accounts', [
+      ['فعّل التحقق بخطوتين على الإيميل والتواصل', 'Enable 2FA on email and social'],
+      ['استعمل مدير كلمات مرور', 'Use a password manager'],
+      ['كلمة مرور مختلفة وطويلة لكل حساب', 'A unique, long password per account'],
+      ['افحص إيميلك في Have I Been Pwned', 'Check your email on Have I Been Pwned'],
+      ['احفظ رموز الاسترجاع بمكان آمن', 'Store recovery codes safely'],
+      ['راجع الأجهزة المسجلة دخولها', 'Review signed-in devices']]],
+    ['phone', 'حماية هاتفك', 'Secure your phone', [
+      ['حدّث النظام والتطبيقات', 'Update OS and apps'],
+      ['قفل شاشة قوي', 'Strong screen lock'],
+      ['ثبّت التطبيقات من المتاجر الرسمية فقط', 'Install apps from official stores only'],
+      ['راجع صلاحيات التطبيقات', 'Review app permissions'],
+      ['فعّل تحديد مكان الجهاز عن بعد', 'Enable find-my-device'],
+      ['نسخ احتياطي منتظم', 'Regular backups']]],
+    ['site', 'قبل إطلاق موقعك', 'Before launching your site', [
+      ['HTTPS مفعّل', 'HTTPS enabled'],
+      ['لا مفاتيح سرية في كود الواجهة', 'No secret keys in frontend code'],
+      ['تحقق من المدخلات وهرّب المخرجات', 'Validate input, encode output'],
+      ['فعّل قواعد الصلاحيات (RLS) على كل جدول', 'Enable RLS on every table'],
+      ['أضف CSP وترويسات أمان', 'Add CSP and security headers'],
+      ['حدّث المكتبات وافحص التبعيات', 'Update libraries, audit dependencies'],
+      ['نسخ احتياطي واختبر الاسترجاع', 'Back up and test restore'],
+      ['صفحة تواصل للإبلاغ عن الثغرات', 'A vulnerability-report contact page']]]
+  ];
+  pages.checklist = async function (arg, H) {
+    var ar = H.S.lang === 'ar', esc = H.esc;
+    var body = LISTS.map(function (l) {
+      return '<div class="card" style="margin-bottom:14px"><h3>' + esc(ar ? l[1] : l[2]) + ' <small data-prog="' + l[0] + '"></small></h3>' +
+        l[3].map(function (it, i) { return '<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer"><input type="checkbox" style="width:auto;margin-top:6px" data-ck="' + l[0] + '-' + i + '"><span>' + esc(ar ? it[0] : it[1]) + '</span></label>'; }).join('') + '</div>';
+    }).join('');
+    return wrap(L(H, 'قوائم الفحص', 'Checklists'), body + '<p class="muted">' + esc(L(H, 'تقدمك يُحفظ في متصفحك فقط.', 'Progress is saved only in your browser.')) + '</p>', L(H, 'علّم ما أنجزته.', 'Tick what you have done.'), H);
+  };
+  function bindChecks() {
+    var boxes = document.querySelectorAll('[data-ck]');
+    var get = function (k) { try { return localStorage.getItem('ea_ck_' + k) === '1'; } catch (e) { return false; } };
+    var upd = function () {
+      LISTS.forEach(function (l) {
+        var n = 0; l[3].forEach(function (x, i) { if (get(l[0] + '-' + i)) n++; });
+        var el = document.querySelector('[data-prog="' + l[0] + '"]'); if (el) el.textContent = '(' + n + '/' + l[3].length + ')';
+      });
+    };
+    boxes.forEach(function (b) {
+      b.checked = get(b.dataset.ck);
+      b.addEventListener('change', function () { try { localStorage.setItem('ea_ck_' + b.dataset.ck, b.checked ? '1' : '0'); } catch (e) { /* ignore */ } upd(); });
+    });
+    upd();
+  }
+
   /* ---------- NAV ---------- */
   var nav = [
     { r: 'tools', label: { ar: 'الأدوات', en: 'Tools' } },
-    { label: { ar: 'المعرفة', en: 'Knowledge' }, items: ['learn', 'books', 'tips', 'research', 'academy', 'challenges', 'terminal'] },
+    { label: { ar: 'المعرفة', en: 'Knowledge' }, items: ['learn', 'books', 'tips', 'glossary', 'checklist', 'research', 'academy', 'challenges', 'terminal'] },
     { label: { ar: 'EA', en: 'EA' }, items: ['about', 'services', 'projects', 'community'] },
     { r: 'disclosure' },
     { r: 'contact' }
@@ -196,6 +292,7 @@
       if (name === 'tools' && arg && T.has(arg)) T.bind(arg, document.getElementById('tl-root') || document.getElementById('main'), lang);
       else if (name === 'terminal') T.terminal(document.getElementById('main'), lang, C.tips.security);
       else if (name === 'home') typed(H);
+      else if (name === 'checklist') bindChecks();
     }
   };
 })();

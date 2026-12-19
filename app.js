@@ -68,6 +68,10 @@
   const gate = () => page(t('login_required'), '<p class="lead">' + esc(t('login_required_d')) + '</p><a class="btn" href="#/login">' + esc(t('login')) + '</a>');
   const empty = () => '<p class="alert">' + esc(t('empty')) + '</p>';
 
+  const EXT = window.EA_EXT || { pages: {} };
+  const H = { S, esc, t, pick, safeUrl, fdate, page, empty, sb: () => sb, isStaff, isAdmin, isOwner, artCard: (a) => artCard(a), pjCard: (p) => pjCard(p) };
+
+
   const field = (name, label, attrs, val) => '<label class="f"><span>' + esc(label) + '</span><input name="' + name + '" value="' + esc(val) + '" ' + (attrs || '') + '></label>';
   const area = (name, label, attrs, val) => '<label class="f"><span>' + esc(label) + '</span><textarea name="' + name + '" ' + (attrs || '') + '>' + esc(val) + '</textarea></label>';
   const sel = (name, label, opts, cur) => '<label class="f"><span>' + esc(label) + '</span><select name="' + name + '">' + opts.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>';
@@ -97,7 +101,19 @@
     document.documentElement.lang = S.lang;
     document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     const cur = parse().name;
-    const links = NAV.map((x) => '<a href="#/' + x + '" class="' + (cur === x ? 'on' : '') + '">' + esc(t('nav_' + x)) + '</a>').join('');
+    const flat = [];
+    const link = (x) => '<a href="#/' + x + '" class="' + (cur === x ? 'on' : '') + '">' + esc(t('nav_' + x)) + '</a>';
+    let links;
+    if (EXT.nav) {
+      links = EXT.nav.map((g) => {
+        if (g.items) {
+          g.items.forEach((x) => flat.push(x));
+          return '<div class="dd' + (g.items.includes(cur) ? ' on' : '') + '"><button type="button" data-action="dd">' + esc(g.label[S.lang]) + ' ▾</button><div class="dd-menu">' + g.items.map(link).join('') + '</div></div>';
+        }
+        flat.push(g.r);
+        return g.label ? '<a href="#/' + g.r + '" class="' + (cur === g.r ? 'on' : '') + '">' + esc(g.label[S.lang]) + '</a>' : link(g.r);
+      }).join('');
+    } else { links = NAV.map(link).join(''); NAV.forEach((x) => flat.push(x)); }
     let auth;
     if (S.user) {
       auth = '<a href="#/dashboard" class="' + (cur === 'dashboard' ? 'on' : '') + '">' + esc(t('nav_dashboard')) + '</a>' +
@@ -113,8 +129,8 @@
       '<div class="hdr-r"><button class="burger" type="button" data-action="menu" aria-label="menu">☰</button></div></div></header>';
     const ann = S.settings['announcement_' + S.lang] || '';
     $('#ann').innerHTML = ann ? '<div class="ann">' + esc(ann) + '</div>' : '';
-    const fl = NAV.concat(['sections', 'challenges']).map((x) => '<a href="#/' + x + '">' + esc(t('nav_' + x)) + '</a>').join('');
-    $('#ftr').innerHTML = '<div class="wrap ft"><div><b style="color:#fff">EA — Eclipse Authority</b><br><span style="letter-spacing:3px;color:var(--red)">BEYOND THE SYSTEM</span><br>© ' + new Date().getFullYear() + '</div><nav>' + fl + '</nav></div>';
+    const fl = flat.concat(['sections']).filter((x, i, a) => a.indexOf(x) === i).map((x) => '<a href="#/' + x + '">' + esc(x === 'tools' ? (S.lang === 'ar' ? 'الأدوات' : 'Tools') : t('nav_' + x)) + '</a>').join('');
+    $('#ftr').innerHTML = '<div class="wrap ft"><div><b style="color:#fff">EA — Eclipse Authority</b><br><span style="letter-spacing:3px;color:var(--red)">BEYOND THE SYSTEM</span><br>© ' + new Date().getFullYear() + '</div><nav>' + fl + '<button type="button" class="ftr-btn" data-action="matrix">Matrix ⌁</button></nav></div>';
   }
 
   /* ---------- router ---------- */
@@ -127,12 +143,15 @@
   }
   async function route() {
     const p = parse();
-    const fn = pages[p.name] || pages.notfound;
+    const fn = (EXT.pages && EXT.pages[p.name]) || pages[p.name] || pages.notfound;
     const main = $('#main');
     renderShell();
     main.innerHTML = '<div class="loading">' + esc(t('loading')) + '</div>';
     window.scrollTo(0, 0);
-    try { main.innerHTML = await fn(p.arg); } catch (e) {
+    try {
+      main.innerHTML = await fn(p.arg, H);
+      if (EXT.after) { try { EXT.after(p.name, p.arg, H); } catch (e2) { console.error(e2); } }
+    } catch (e) {
       console.error(e);
       main.innerHTML = '<section class="wrap pg"><p class="alert err">' + esc(t('err_generic')) + '</p></section>';
     }
@@ -312,7 +331,7 @@
       sb.from('security_reports').select('id,title,severity,status,created_at').eq('reporter_id', S.user.id).order('created_at', { ascending: false }).limit(30)
     ]);
     const rq = r[0].data || [], rp = r[1].data || [];
-    const rows = (arr, f) => arr.length ? '<div class="tbl"><table>' + arr.map(f).join('') + '</table></div>' : empty();
+    const rows = (arr, f) => arr.length ? '<div class="tbl"><table>' + arr.map(f).join('') + '</table></div>' : '<p class="alert">' + esc(t('empty_mine')) + '</p>';
     return page(t('nav_dashboard') + ' — ' + (S.profile.display_name || S.profile.username),
       '<div class="row-actions"><span class="chip">' + esc(t('role_' + S.profile.role)) + '</span><a class="btn ghost sm" href="#/profile">' + esc(t('nav_profile')) + '</a>' + (isStaff() ? '<a class="btn sm" href="#/admin">' + esc(t('nav_admin')) + '</a>' : '') + '</div>' +
       '<h2 class="h2">' + esc(t('my_requests')) + '</h2>' + rows(rq, (x) => '<tr><td>' + esc(t('type_' + x.request_type)) + '</td><td>' + esc(x.subject) + '</td><td><span class="chip">' + esc(t('st_' + x.status)) + '</span></td><td>' + esc(fdate(x.created_at)) + '</td></tr>') +
@@ -554,6 +573,7 @@
 
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-action]');
+    if (!b || b.dataset.action !== 'dd') document.querySelectorAll('.dd.open').forEach((d) => { if (!b || !d.contains(b)) d.classList.remove('open'); });
     if (!b) {
       const nav = $('#nav');
       if (nav && nav.classList.contains('open') && e.target.closest('#nav a')) nav.classList.remove('open');
@@ -562,6 +582,8 @@
     const a = b.dataset.action;
     try {
       if (a === 'menu') { $('#nav').classList.toggle('open'); }
+      else if (a === 'dd') { const d = b.closest('.dd'); const was = d.classList.contains('open'); document.querySelectorAll('.dd.open').forEach((x) => x.classList.remove('open')); if (!was) d.classList.add('open'); }
+      else if (a === 'matrix') { window.dispatchEvent(new Event('ea-matrix-toggle')); }
       else if (a === 'lang') { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('ea_lang', S.lang); route(); }
       else if (a === 'logout') { await sb.auth.signOut(); S.user = null; S.profile = null; toast(t('ok_logout')); go('#/home'); }
       else if (a === 'save-note') {
