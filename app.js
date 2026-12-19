@@ -64,7 +64,7 @@
 
   const logo = (s) => '<svg class="logo" width="' + (s || 34) + '" height="' + (s || 34) + '" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#E52230"/><circle cx="29" cy="22" r="17" fill="#08090E"/></svg>';
   const page = (title, body, sub) => '<section class="wrap pg"><h1 class="h1">' + esc(title) + '</h1>' + (sub ? '<p class="lead">' + esc(sub) + '</p>' : '') + body + '</section>';
-  const need = () => '<section class="wrap pg"><div class="alert warn">' + esc(t('config_missing')) + '</div></section>';
+  const need = () => '<section class="wrap pg"><div class="alert warn">' + esc(t(configured ? 'lib_missing' : 'config_missing')) + '</div></section>';
   const gate = () => page(t('login_required'), '<p class="lead">' + esc(t('login_required_d')) + '</p><a class="btn" href="#/login">' + esc(t('login')) + '</a>');
   const empty = () => '<p class="alert">' + esc(t('empty')) + '</p>';
 
