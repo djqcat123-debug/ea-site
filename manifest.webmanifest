@@ -1,0 +1,10 @@
+{
+  "name": "EA — Eclipse Authority",
+  "short_name": "EA",
+  "description": "BEYOND THE SYSTEM",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08090E",
+  "theme_color": "#08090E",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
